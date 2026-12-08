@@ -1,0 +1,30 @@
+name: Compila Assistente Mac
+
+on:
+  push:
+    paths:
+      - 'Assistente.zip'
+      - '.github/workflows/assistente.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Estrai lo zip
+        run: unzip -o Assistente.zip -d src
+
+      - name: Compila l'app
+        run: bash src/build.sh
+
+      - name: Crea la Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Assistente Mac v1.${{ github.run_number }}
+          files: src/build/Assistente-Mac.zip
